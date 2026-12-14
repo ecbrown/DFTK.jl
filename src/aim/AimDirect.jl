@@ -40,16 +40,33 @@ function find_aim_direct_library()::Union{Nothing, String}
     return nothing
 end
 
+const _AIM_DIRECT_LOCK = ReentrantLock()
+const _AIM_DIRECT_HANDLE = Ref{Ptr{Cvoid}}(C_NULL)
+const _AIM_DIRECT_PATH = Ref{String}("")
+
+function _open_aim_direct_library()::Ptr{Cvoid}
+    lib = find_aim_direct_library()
+    lib === nothing && return C_NULL
+    lock(_AIM_DIRECT_LOCK) do
+        if _AIM_DIRECT_HANDLE[] != C_NULL && _AIM_DIRECT_PATH[] == lib
+            return _AIM_DIRECT_HANDLE[]
+        end
+        h = Libdl.dlopen(lib)
+        _AIM_DIRECT_HANDLE[] = h
+        _AIM_DIRECT_PATH[] = lib
+        return h
+    end
+end
+
 """
     has_direct_libaim() -> Bool
 
 Return `true` only when the optional `AIM_DIRECT` C17 bridge library has been built.
 """
 function has_direct_libaim()::Bool
-    lib = find_aim_direct_library()
-    lib === nothing && return false
     return try
-        ccall((:dftk_aim_direct_enabled, lib), Int32, ()) == 1
+        h = _open_aim_direct_library()
+        h != C_NULL && ccall(Libdl.dlsym(h, :dftk_aim_direct_enabled), Int32, ()) == 1
     catch
         false
     end
@@ -61,13 +78,13 @@ end
 Return the linked `libaim` version when `AIM_DIRECT` is built, else `nothing`.
 """
 function aim_direct_version()::Union{Nothing, VersionNumber}
-    lib = find_aim_direct_library()
-    lib === nothing && return nothing
+    h = _open_aim_direct_library()
+    h == C_NULL && return nothing
     maj = Ref{Int32}(0)
     min = Ref{Int32}(0)
     pat = Ref{Int32}(0)
     rc = ccall(
-        (:dftk_aim_direct_version, lib), Int32,
+        Libdl.dlsym(h, :dftk_aim_direct_version), Int32,
         (Ptr{Int32}, Ptr{Int32}, Ptr{Int32}),
         maj, min, pat,
     )
@@ -85,7 +102,7 @@ function run_aim_direct(scfres_or_state;
                         h5_path_opt::Union{Nothing, AbstractString}=nothing,
                         threads::Integer=0,
                         title::Union{Nothing, AbstractString}=nothing)::DftkAimDirectSummary
-    lib = find_aim_direct_library()
+    h = _open_aim_direct_library()
     has_direct_libaim() || error(
         "AIM_DIRECT is OFF (libdftk_aim_direct not built). " *
         "Configure deps/aim_direct/CMakeLists.txt with -DAIM_DIRECT=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON " *
@@ -108,7 +125,7 @@ function run_aim_direct(scfres_or_state;
 
     rc = GC.@preserve charges centers gshape pbc lat origin rho_c h5_b summary begin
         ccall(
-            (:dftk_aim_direct_analyze, lib), Int32,
+            Libdl.dlsym(h, :dftk_aim_direct_analyze), Int32,
             (Cstring, Int32, Ptr{Float64}, Ptr{Float64},
              Ptr{Int32}, Ptr{Int32}, Ptr{Float64}, Ptr{Float64},
              Ptr{Float64}, Int32, Ptr{DftkAimDirectSummary}),
