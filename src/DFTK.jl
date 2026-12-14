@@ -259,8 +259,10 @@ include("postprocess/refine.jl")
 
 export AIMSpeciesRecord, AIMState
 export extract_aim_state, format_aim_wfx, write_aim_wfx
+export AIMH5_CANONICAL_GROUPS, has_aimh5, build_aimh5_lib, write_aimh5, verify_aimh5
 include("aim/AimState.jl")
 include("aim/AimWfx.jl")
+include("aim/AimHdf5.jl")
 
 # Workarounds
 include("workarounds/dummy_inplace_fft.jl")

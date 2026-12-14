@@ -282,7 +282,21 @@ function maybe_export_aim_from_env(scfres::NamedTuple)
             mkpath(export_dir)
             stem = _aim_next_export_stem(state)
             wfx_path = joinpath(export_dir, stem * ".aim.wfx")
-            write_aim_wfx(wfx_path, state)
+            wfx_text = format_aim_wfx(state)
+            tmp_path = joinpath(export_dir, "." * basename(wfx_path) * ".tmp." * string(getpid()))
+            try
+                write(tmp_path, wfx_text)
+                mv(tmp_path, wfx_path; force=true)
+            catch
+                isfile(tmp_path) && rm(tmp_path; force=true)
+                rethrow()
+            end
+            if strip(get(ENV, "DFTK_AIM_H5", "1")) != "0"
+                ext = strip(get(ENV, "DFTK_AIM_H5_EXT", ".aim.h5"))
+                isempty(ext) && (ext = ".aim.h5")
+                h5_path = joinpath(export_dir, stem * ext)
+                write_aimh5(h5_path, state; wfx_text=wfx_text)
+            end
             written = wfx_path
         end
     catch

@@ -10,3 +10,6 @@ Manifest.toml
 /LocalPreferences.toml
 .vscode
 .CondaPkg
+deps/aim_h5/build/
+deps/aim_h5/*.so
+deps/aim_h5/*.dylib
