@@ -154,5 +154,6 @@ function newton(basis::PlaneWaveBasis{T}, ψ0;
     info = (; ham=H, basis, energies, converged, ρ=ρin, eigenvalues, occupation, εF, n_iter, ψ,
             stage=:finalize, algorithm="Newton", seed, runtime_ns=time_ns() - start_ns)
     callback(info)
+    maybe_export_aim_from_env(info)
     info
 end

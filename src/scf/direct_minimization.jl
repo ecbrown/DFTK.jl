@@ -197,5 +197,6 @@ function direct_minimization(basis::PlaneWaveBasis{T};
             runtime_ns=time_ns() - start_ns, history_Δρ, history_Etot,
             ψ, stage=:finalize, algorithm="DM", optim_res=res)
     callback(info)
+    maybe_export_aim_from_env(info)
     info
 end

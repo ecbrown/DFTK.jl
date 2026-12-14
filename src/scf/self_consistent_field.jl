@@ -283,5 +283,6 @@ Overview of parameters:
                 info.timedout, is_converged, nbandsalg, fermialg, diagtolalg, solver,
                 eigensolver, mixing, seed, runtime_ns=time_ns() - start_ns, algorithm="SCF")
     callback(scfres)
+    maybe_export_aim_from_env(scfres)
     scfres
 end

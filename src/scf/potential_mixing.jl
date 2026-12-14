@@ -285,6 +285,7 @@ Simple SCF algorithm using potential mixing. Parameters are largely the same as
             history_Δρ, history_Etot, info.occupation_threshold, seed,
             runtime_ns=time_ns() - start_ns)
     callback(info)
+    maybe_export_aim_from_env(info)
     info
 end
 

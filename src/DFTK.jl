@@ -257,6 +257,11 @@ export refine_energies
 export refine_forces
 include("postprocess/refine.jl")
 
+export AIMSpeciesRecord, AIMState
+export extract_aim_state, format_aim_wfx, write_aim_wfx
+include("aim/AimState.jl")
+include("aim/AimWfx.jl")
+
 # Workarounds
 include("workarounds/dummy_inplace_fft.jl")
 include("workarounds/forwarddiff_rules.jl")
