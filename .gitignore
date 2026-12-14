@@ -13,3 +13,6 @@ Manifest.toml
 deps/aim_h5/build/
 deps/aim_h5/*.so
 deps/aim_h5/*.dylib
+deps/aim_direct/build/
+deps/aim_direct/*.so
+deps/aim_direct/*.dylib
