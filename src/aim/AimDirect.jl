@@ -1,3 +1,4 @@
+# Copyright (C) 2026 Eric Brown
 # Optional direct libaim 0.0.1 C17 bridge (AIM_DIRECT=OFF by default).
 
 using Libdl
